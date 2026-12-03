@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quran Heroes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Noto+Naskh+Arabic:wght@400;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<div id="root"></div>
+<script type="module">
+import {html,css} from './page.js';
+import {run} from './script.js';
+const root=document.getElementById('root');
+const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+root.innerHTML=html;
+const mk=a=>ev=>{const el=ev.target.closest('['+a+']');if(!el||!root.contains(el))return;try{window.__h(a,Number(el.getAttribute(a)),el)}catch(e){console.error(e)}};
+document.addEventListener('click',mk('data-c'));
+document.addEventListener('change',mk('data-g'));
+try{run()}catch(e){root.innerHTML='<pre id="err">'+String((e&&e.stack)||e)+'</pre>'}
+</script>
+</body>
+</html>
