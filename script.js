@@ -18,7 +18,7 @@ function mascot(mood){return '<svg viewBox="0 0 100 100" aria-hidden="true"><def
 /* three-section landing, styled like the Quran Heroes hub */
 function landing(){app(`<div class="hubx"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="hub-top"><div class="mascot mascot-lg">${mascot()}</div><h1>Quran Heroes</h1><p>Salaam, ${S.name}! Choose a section</p><div class="pills2"><span class="pill">⭐ ${S.pts} stars</span></div></div><div class="hub-grid"><button class="hub-card" data-c="${H(function(){hub()})}"><span class="hub-n">1</span><span><span class="hub-ar">جزء عم</span><h2>Juz Amma</h2><p>Surahs of Juz Amma, in mushaf order, with lessons and games</p></span></button><button class="hub-card" data-c="${H(function(){noorBayan()})}"><span class="hub-n">2</span><span><span class="hub-ar">نور البيان</span><h2>Noor Al-Bayan</h2><p>Arabic letters, vowels and reading, with games</p></span></button><button class="hub-card" data-c="${H(function(){duas(0)})}"><span class="hub-n">3</span><span><span class="hub-ar">الأدعية والأذكار</span><h2>Duas and Adhkar</h2><p>The most famous daily duas, each with a story for ${S.name}</p></span></button><button class="hub-card" data-c="${H(function(){review()})}"><span class="hub-n">4</span><span><span class="hub-ar">المراجعة</span><h2>Review Time</h2><p>Rabbit hop and lucky wheel with the surahs you finished</p></span></button></div></div>`)}
 
-function hub(){app(`<div class="jtop"><button class="g backlink" data-c="${H(function(){landing()})}">← All sections</button><div class="mascot mascot-sm">${mascot()}</div><div class="title"><h1>Juz Amma</h1><p>Salaam, ${S.name}! Pick a surah · ⭐ ${S.pts} points</p></div></div><p class="m">Cards are in mushaf order, from Al-Fatihah, then An-Naba' to An-Nas.</p><button class="g" data-c="${H(function(){loadSurah(CUR||78);lessons()})}" style="width:100%">📋 My Lessons: current &amp; next lesson</button><div class="sgrid">${SORDER.map(n=>`<button class="scard" data-c="${H(function(){loadSurah((n));home()})}"><b>${SD[n].emo} ${n}. ${SD[n].en}</b><span class="ar">${SD[n].ar}</span><span class="m">${SD[n].D.length} verses</span></button>`).join('')}</div>`)}
+function hub(){app(`<div class="jtop"><button class="g backlink" data-c="${H(function(){landing()})}">← All sections</button><div class="mascot mascot-sm">${mascot()}</div><div class="title"><h1>Juz Amma</h1><p>Salaam, ${S.name}! Pick a surah · ⭐ ${S.pts} points</p></div></div><p class="m">Cards are in mushaf order, from Al-Fatihah, then An-Naba' to An-Nas.</p><button class="g" data-c="${H(function(){loadSurah(CUR||78);lessons()})}" style="width:100%">📋 My Lessons: current &amp; next lesson</button><button class="g" data-c="${H(function(){raceSetup('juz')})}" style="width:100%;margin-top:8px">🚗 Car Race (تسميع): three students recite, cars race to the end</button><div class="sgrid">${SORDER.map(n=>`<button class="scard" data-c="${H(function(){loadSurah((n));home()})}"><b>${SD[n].emo} ${n}. ${SD[n].en}</b><span class="ar">${SD[n].ar}</span><span class="m">${SD[n].D.length} verses</span></button>`).join('')}</div>`)}
 function duas(ci){if(!ci){const cnt={};DUAS.forEach(d=>cnt[d.c]=(cnt[d.c]||0)+1);return app(`<div class="row"><h1>🕌 Duas &amp; Adhkar</h1><button class="g" data-c="${H(function(){landing()})}">🏠 Home</button></div><p class="m">The most famous duas and adhkar, each with a little story written for you. Open a category:</p><div class="sgrid">${DCATS.map((c,i)=>cnt[i]?`<button class="scard" data-c="${H(function(){duas((i+1))})}"><b>${c.t}</b><span class="m">${cnt[i]} duas</span></button>`:'').join('')}</div>`)}
 const cat=ci-1,list=DUAS.map((d,i)=>[d,i]).filter(x=>x[0].c==cat);
 app(`<div class="row"><h1>${DCATS[cat].t}</h1><button class="g" data-c="${H(function(){duas(0)})}">All categories</button></div>${list.map(x=>{const d=x[0],i=x[1];const st=d.story.split('{name}').join(S.name);return `<div class="card dua"><div class="ar">${d.ar}</div><div id="dx${i}" style="display:none"><p class="en"><b>${d.tr||''}</b></p><p class="en">${d.en}</p><p class="m"><b>When:</b> ${d.when||''}</p><p class="m"><b>Why we say it:</b> ${d.why||''}</p><div class="story"><b>📖 A story for you</b><br>${st}</div><p class="m">${d.src||''}${d.grade?' · '+d.grade:''}</p></div><button class="g" data-c="${H(function(){const e=$('dx'+(i));e.style.display=e.style.display=='none'?'block':'none'})}">👁 Show / hide the meaning</button></div>`}).join('')}`)}
@@ -64,6 +64,7 @@ q()}
 /* Review section: rabbit hop + lucky wheel, surah names only, the student reads aloud */
 let REV=[];
 let REVLBL='';
+let REVFROM=105,REVTO=114;
 function revRange(){const js=SORDER.filter(x=>x!=1),df=js[Math.max(0,js.length-10)];
 const opt=(n,sel)=>`<option value="${n}"${n==sel?' selected':''}>${n}. ${SD[n].ar} · ${SD[n].en}</option>`;
 const ofrom=js.map(n=>opt(n,df)).join(''),oto=js.map(n=>opt(n,114)).join('');
@@ -71,10 +72,10 @@ return `<div class="row"><b>✦ Review Time</b><button class="g" data-c="${H(fun
 function revStart(){const f=+$('rfrom').value,t=+$('rto').value,js=SORDER.filter(x=>x!=1);let i=js.indexOf(f),j=js.indexOf(t);if(i<0)i=0;if(j<0)j=js.length-1;if(i>j){const z=i;i=j;j=z}
 if(j-i+1<2){$('rmsg').textContent='Pick at least 2 surahs.';return}
 REV=js.slice(i,j+1);for(let k=REV.length-1;k>0;k--){const r=Math.floor(Math.random()*(k+1)),z=REV[k];REV[k]=REV[r];REV[r]=z}
-REVLBL=js[i]+'. '+SD[js[i]].ar+' → '+js[j]+'. '+SD[js[j]].ar+' ('+REV.length+' surahs)';
+REVFROM=js[i];REVTO=js[j];REVLBL=js[i]+'. '+SD[js[i]].ar+' → '+js[j]+'. '+SD[js[j]].ar+' ('+REV.length+' surahs)';
 wheel.left=null;review()}
 function review(){if(!REV.length)return app(revRange());
-app(`<div class="jtop"><button class="g backlink" data-c="${H(function(){landing()})}">← All sections</button><div class="mascot mascot-sm">${mascot()}</div><div class="title"><h1>Review Time</h1><p>Pick a game, ${S.name}! The teacher listens to you read.</p><p class="m">Range: ${REVLBL} · <a href="#" data-c="${H(function(){REV=[];wheel.left=null;review()})}">Change</a></p></div></div><div class="hub-grid"><button class="hub-card" data-c="${H(function(){rabbit(0)})}"><span class="hub-n">🐰</span><span><span class="hub-ar">الأرنب</span><h2>Rabbit Hop</h2><p>The rabbit hops from stone to stone. Every stone is a surah to read!</p></span></button><button class="hub-card" data-c="${H(function(){wheel(0)})}"><span class="hub-n">🎡</span><span><span class="hub-ar">عجلة الحظ</span><h2>Lucky Wheel</h2><p>Spin the wheel and read the surah it chooses!</p></span></button></div>`)}
+app(`<div class="jtop"><button class="g backlink" data-c="${H(function(){landing()})}">← All sections</button><div class="mascot mascot-sm">${mascot()}</div><div class="title"><h1>Review Time</h1><p>Pick a game, ${S.name}! The teacher listens to you read.</p><p class="m">Range: ${REVLBL} · <a href="#" data-c="${H(function(){REV=[];wheel.left=null;review()})}">Change</a></p></div></div><div class="hub-grid"><button class="hub-card" data-c="${H(function(){rabbit(0)})}"><span class="hub-n">🐰</span><span><span class="hub-ar">الأرنب</span><h2>Rabbit Hop</h2><p>The rabbit hops from stone to stone. Every stone is a surah to read!</p></span></button><button class="hub-card" data-c="${H(function(){wheel(0)})}"><span class="hub-n">🎡</span><span><span class="hub-ar">عجلة الحظ</span><h2>Lucky Wheel</h2><p>Spin the wheel and read the surah it chooses!</p></span></button><button class="hub-card" data-c="${H(function(){raceSetup('review')})}"><span class="hub-n">🚗</span><span><span class="hub-ar">سباق السيارات</span><h2>Car Race</h2><p>Three cars, one student each. Tap a car when its student recites the surah correctly!</p></span></button><button class="hub-card" data-c="${H(function(){nextQuiz(1)})}"><span class="hub-n">❓</span><span><span class="hub-ar">اللي بعدها</span><h2>What comes next?</h2><p>Which surah comes after this one? Pick the right one.</p></span></button></div>`)}
 
 /* rabbit hop: stones across a river, one surah per stone, carrot at the end */
 const RABBIT='<svg width="120" height="100" viewBox="0 0 120 100" aria-hidden="true"><defs><filter id="fl" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1.4" stdDeviation="1.6" flood-color="#5a6a9a" flood-opacity=".38"/></filter></defs><ellipse cx="62" cy="96" rx="26" ry="3.4" fill="#0b1f3f" opacity=".16"/><g filter="url(#fl)" fill="#fdfdff"><circle cx="33" cy="54" r="7.5"/><circle cx="40" cy="42" r="8"/><circle cx="52" cy="36" r="8.5"/><circle cx="66" cy="34" r="9"/><circle cx="78" cy="40" r="8.5"/><ellipse cx="62" cy="63" rx="31" ry="27"/><circle cx="38" cy="78" r="9"/><circle cx="56" cy="86" r="9.5"/><circle cx="76" cy="84" r="9"/><circle cx="90" cy="74" r="8.5"/></g><ellipse cx="82" cy="24" rx="6.2" ry="13" fill="#fdfdff" stroke="#e2e6f2" stroke-width="1.2" transform="rotate(-9 82 24)"/><ellipse cx="94" cy="27" rx="6" ry="12" fill="#fdfdff" stroke="#e2e6f2" stroke-width="1.2" transform="rotate(11 94 27)"/><ellipse cx="82" cy="25" rx="2.6" ry="7.6" fill="#ffd0dc" transform="rotate(-9 82 24)"/><ellipse cx="94" cy="28" rx="2.4" ry="6.8" fill="#ffd0dc" transform="rotate(11 94 27)"/><g><circle cx="103" cy="33" r="3.4" fill="#ffb3c9"/><circle cx="107" cy="36" r="3.4" fill="#ffb3c9"/><circle cx="106" cy="41" r="3.4" fill="#ffb3c9"/><circle cx="101" cy="42" r="3.4" fill="#ffb3c9"/><circle cx="98" cy="37" r="3.4" fill="#ffb3c9"/><circle cx="102.4" cy="37.6" r="2" fill="#ffe08a"/></g><circle cx="87" cy="53" r="2.9" fill="#241c33"/><circle cx="86" cy="52" r=".9" fill="#ffffff"/><ellipse cx="104.5" cy="61.5" rx="3" ry="2.4" fill="#ff9fb0"/><path d="M107 60h9M107 63.5l8.6 1.6M107 66.5l8 3" stroke="#dfe3ee" stroke-width="1.2" stroke-linecap="round"/><ellipse cx="84" cy="88" rx="5.4" ry="4" fill="#f2f4fa"/><ellipse cx="52" cy="90" rx="5.4" ry="4" fill="#f2f4fa"/><path d="M44 40q3-4 7-3M58 32q4-2 7 1M72 33q4 0 6 3" stroke="#eef0f8" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>';
@@ -255,3 +256,101 @@ window.__h=(k,i,el)=>{const f=_H[i];if(f)f.call(el)};
 document.querySelectorAll('nav button').forEach((b,i)=>{b.onclick=[()=>landing(),()=>openT(),()=>start('mistakes'),()=>lessons()][i]});
 
 }
+
+/* Car race (سباق) for tasmee' + "what comes next" quiz. No sound, no network, light animation only. */
+function escq(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+let RACE=null;
+function raceBack(){if(RACE&&RACE.from=='juz')hub();else review()}
+function raceSetup(from){
+RACE={from:from||'review'};
+const js=SORDER.filter(x=>x!=1),dfl=js[Math.max(0,js.length-10)];
+const f=js.indexOf(REVFROM)>=0?REVFROM:dfl,t=js.indexOf(REVTO)>=0?REVTO:114;
+const opt=(n,sel)=>`<option value="${n}"${n==sel?' selected':''}>${n}. ${SD[n].ar} · ${SD[n].en}</option>`;
+app(`<div class="row"><b>🚗 Car Race</b><button class="g" data-c="${H(function(){from=='juz'?hub():review()})}">Back</button></div>
+<div class="card vc"><p class="m">Pick the surahs for the race. The race starts at the first surah of the range.</p>
+<div class="rrow"><label>From</label><select id="cfrom">${js.map(n=>opt(n,f)).join('')}</select></div>
+<div class="rrow"><label>To</label><select id="cto">${js.map(n=>opt(n,t)).join('')}</select></div>
+<div class="rrow"><label>Racers</label><select id="cnum"><option value="2">2 students</option><option value="3" selected>3 students</option></select></div>
+<p class="m">Names on the cars:</p>
+<div class="rrow"><label>Car 1</label><input id="cn0" value="${escq(S.name)}"></div>
+<div class="rrow"><label>Car 2</label><input id="cn1" value="Student 2"></div>
+<div class="rrow"><label>Car 3</label><input id="cn2" value="Student 3"></div>
+<p class="m" id="cmsg"></p>
+<button data-c="${H(raceStart)}" style="width:100%">Start the race ▶</button></div>`)}
+function raceStart(){
+const f=+$('cfrom').value,t=+$('cto').value,js=SORDER.filter(x=>x!=1);
+let i=js.indexOf(f),j=js.indexOf(t);if(i<0)i=0;if(j<0)j=js.length-1;if(i>j){const z=i;i=j;j=z}
+if(j-i+1<2){$('cmsg').textContent='Pick at least 2 surahs.';return}
+REVFROM=js[i];REVTO=js[j];
+const n=Math.max(2,Math.min(3,+$('cnum').value||3));
+const names=[];for(let k=0;k<n;k++){const v=($('cn'+k).value||'').trim();names.push(v||('Student '+(k+1)))}
+RACE={from:RACE.from,list:js.slice(i,j+1),i:0,step:[0,0,0],n:n,names:names};
+raceView()}
+function raceView(){
+const R=RACE,tot=R.list.length,sn=R.list[R.i%tot];
+const lanes=[];for(let k=0;k<R.n;k++){const pct=Math.round(R.step[k]/tot*100);
+lanes.push(`<button class="lane" data-c="${H(function(){raceTap(k)})}"><span class="lnm">${escq(R.names[k])}</span><span class="ltrack"><span class="lcar" style="left:calc(${pct}% - ${pct?40:6}px)">${carSVG(k)}</span><span class="lfin">🏁</span></span><span class="lstep">${R.step[k]}/${tot}</span></button>`)}
+app(`<div class="row"><b>🚗 Car Race</b><span class="m">Surah ${(R.i%tot)+1}/${tot} · ⭐ ${S.pts}</span></div>
+<div class="racewrap">${lanes.join('')}</div>
+<div class="card vc"><p class="m">Read it aloud. Tap the car of the student who recited it correctly.</p>
+<div class="bigsur"><span class="arn">${SD[sn].ar}</span><b>${sn}. ${SD[sn].en}</b><span class="m">${SD[sn].D.length} verses</span></div>
+<button class="g" data-c="${H(function(){RACE.i++;raceView()})}">Skip this surah ⏭</button></div>
+<button class="g" data-c="${H(function(){raceBack()})}">Back</button>`)}
+function raceTap(k){
+const R=RACE,tot=R.list.length;
+if(!R||!R.list)return;
+R.step[k]++;R.i++;
+if(R.step[k]>=tot){raceWin(k);return}
+raceView();
+const lanes=document.querySelectorAll('.lane');
+if(lanes[k]){lanes[k].classList.add('hit');setTimeout(function(){if(lanes[k])lanes[k].classList.remove('hit')},420)}}
+function raceWin(k){
+const R=RACE,nm=R.names[k],tot=R.list.length;
+S.pts+=20;
+app(`<div class="row"><b>🚗 Car Race</b><span class="m">⭐ ${S.pts}</span></div>
+<div class="card okc" id="racewin"><b>🏆 ${escq(nm)} wins the race!</b>
+<p class="m">MashaAllah, ${escq(nm)}! You recited ${tot} surah${tot>1?'s':''} correctly. +20 stars</p>
+<p style="font-size:40px;margin:6px">🚗🏁🎉</p>
+<button data-c="${H(function(){raceSetup(RACE.from)})}">Race again</button>
+<button class="g" data-c="${H(function(){raceBack()})}">Back</button></div>`);
+try{burst('racewin')}catch(e){}}
+
+/* What comes next: multiple choice from the chosen range */
+let QZ=null;
+function qzList(){
+const js=SORDER.filter(x=>x!=1);
+let i=js.indexOf(REVFROM),j=js.indexOf(REVTO);
+if(i<0||j<0){i=Math.max(0,js.length-10);j=js.length-1}
+if(i>j){const z=i;i=j;j=z}
+return js.slice(i,j+1)}
+function nextQuiz(reset){
+const list=qzList();
+if(!QZ||reset||QZ.list.join()!==list.join()){
+const pool=list.slice(0,list.length-1);
+for(let k=pool.length-1;k>0;k--){const r=Math.floor(Math.random()*(k+1)),z=pool[k];pool[k]=pool[r];pool[r]=z}
+QZ={list:list,qs:pool.slice(0,Math.min(10,pool.length)),k:0,right:0}}
+if(!QZ.qs.length)return app(`<div class="row"><b>❓ What comes next?</b><button class="g" data-c="${H(function(){review()})}">Back</button></div><div class="card vc"><p class="m">Pick at least 2 surahs in Review Time first.</p></div>`);
+if(QZ.k>=QZ.qs.length){S.pts+=10;return app(`<div class="row"><b>❓ What comes next?</b><span class="m">⭐ ${S.pts}</span></div><div class="card okc"><b>MashaAllah, ${escq(S.name)}!</b><p class="m">You answered ${QZ.right} of ${QZ.qs.length} correctly. +10 stars</p><p style="font-size:40px;margin:6px">❓⭐🎉</p><button data-c="${H(function(){nextQuiz(1)})}">Play again</button><button class="g" data-c="${H(function(){review()})}">Back to Review</button></div>`)}
+const cur=QZ.qs[QZ.k],L=QZ.list,ans=L[L.indexOf(cur)+1];
+const others=L.filter(x=>x!==cur&&x!==ans);
+for(let k=others.length-1;k>0;k--){const r=Math.floor(Math.random()*(k+1)),z=others[k];others[k]=others[r];others[r]=z}
+const choices=[ans].concat(others.slice(0,2));
+for(let k=choices.length-1;k>0;k--){const r=Math.floor(Math.random()*(k+1)),z=choices[k];choices[k]=choices[r];choices[r]=z}
+QZ.ans=ans;
+app(`<div class="row"><b>❓ What comes next?</b><span class="m">Q ${QZ.k+1}/${QZ.qs.length} · ⭐ ${S.pts}</span></div>
+<div class="card vc"><p class="m">Which surah comes after this one?</p>
+<div class="bigsur"><span class="arn">${SD[cur].ar}</span><b>${cur}. ${SD[cur].en}</b></div>
+<div class="qopts">${choices.map(n=>`<button class="qopt" data-qz="${n}" data-c="${H(function(){qzTap(n)})}">${n}. ${SD[n].ar} · ${SD[n].en}</button>`).join('')}</div>
+<p class="m" id="qmsg">Tap the surah that comes next.</p></div>
+<button class="g" data-c="${H(function(){review()})}">Back to Review</button>`)}
+function qzTap(n){
+if(!QZ||QZ.ans==null)return;
+const el=document.querySelector('[data-qz="'+n+'"]'),msg=$('qmsg');
+if(n===QZ.ans){
+if(el)el.classList.add('right');
+QZ.right++;S.pts+=2;
+if(msg)msg.textContent='Correct! +2 stars';
+setTimeout(function(){QZ.k++;nextQuiz(0)},800)}
+else{
+if(el){el.classList.add('wrong');setTimeout(function(){el.classList.remove('wrong')},600)}
+if(msg)msg.textContent='Not this one. Try again.'}}
