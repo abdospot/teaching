@@ -255,7 +255,6 @@ gate();
 window.__h=(k,i,el)=>{const f=_H[i];if(f)f.call(el)};
 document.querySelectorAll('nav button').forEach((b,i)=>{b.onclick=[()=>landing(),()=>openT(),()=>start('mistakes'),()=>lessons()][i]});
 
-}
 
 /* Car race (سباق) for tasmee' + "what comes next" quiz. No sound, no network, light animation only. */
 function escq(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
@@ -316,7 +315,7 @@ app(`<div class="row"><b>🚗 Car Race</b><span class="m">⭐ ${S.pts}</span></d
 try{burst('racewin')}catch(e){}}
 
 /* What comes next: multiple choice from the chosen range */
-let QZ=null;
+let QNQ=null;
 function qzList(){
 const js=SORDER.filter(x=>x!=1);
 let i=js.indexOf(REVFROM),j=js.indexOf(REVTO);
@@ -325,32 +324,33 @@ if(i>j){const z=i;i=j;j=z}
 return js.slice(i,j+1)}
 function nextQuiz(reset){
 const list=qzList();
-if(!QZ||reset||QZ.list.join()!==list.join()){
+if(!QNQ||reset||QNQ.list.join()!==list.join()){
 const pool=list.slice(0,list.length-1);
 for(let k=pool.length-1;k>0;k--){const r=Math.floor(Math.random()*(k+1)),z=pool[k];pool[k]=pool[r];pool[r]=z}
-QZ={list:list,qs:pool.slice(0,Math.min(10,pool.length)),k:0,right:0}}
-if(!QZ.qs.length)return app(`<div class="row"><b>❓ What comes next?</b><button class="g" data-c="${H(function(){review()})}">Back</button></div><div class="card vc"><p class="m">Pick at least 2 surahs in Review Time first.</p></div>`);
-if(QZ.k>=QZ.qs.length){S.pts+=10;return app(`<div class="row"><b>❓ What comes next?</b><span class="m">⭐ ${S.pts}</span></div><div class="card okc"><b>MashaAllah, ${escq(S.name)}!</b><p class="m">You answered ${QZ.right} of ${QZ.qs.length} correctly. +10 stars</p><p style="font-size:40px;margin:6px">❓⭐🎉</p><button data-c="${H(function(){nextQuiz(1)})}">Play again</button><button class="g" data-c="${H(function(){review()})}">Back to Review</button></div>`)}
-const cur=QZ.qs[QZ.k],L=QZ.list,ans=L[L.indexOf(cur)+1];
+QNQ={list:list,qs:pool.slice(0,Math.min(10,pool.length)),k:0,right:0}}
+if(!QNQ.qs.length)return app(`<div class="row"><b>❓ What comes next?</b><button class="g" data-c="${H(function(){review()})}">Back</button></div><div class="card vc"><p class="m">Pick at least 2 surahs in Review Time first.</p></div>`);
+if(QNQ.k>=QNQ.qs.length){S.pts+=10;return app(`<div class="row"><b>❓ What comes next?</b><span class="m">⭐ ${S.pts}</span></div><div class="card okc"><b>MashaAllah, ${escq(S.name)}!</b><p class="m">You answered ${QNQ.right} of ${QNQ.qs.length} correctly. +10 stars</p><p style="font-size:40px;margin:6px">❓⭐🎉</p><button data-c="${H(function(){nextQuiz(1)})}">Play again</button><button class="g" data-c="${H(function(){review()})}">Back to Review</button></div>`)}
+const cur=QNQ.qs[QNQ.k],L=QNQ.list,ans=L[L.indexOf(cur)+1];
 const others=L.filter(x=>x!==cur&&x!==ans);
 for(let k=others.length-1;k>0;k--){const r=Math.floor(Math.random()*(k+1)),z=others[k];others[k]=others[r];others[r]=z}
 const choices=[ans].concat(others.slice(0,2));
 for(let k=choices.length-1;k>0;k--){const r=Math.floor(Math.random()*(k+1)),z=choices[k];choices[k]=choices[r];choices[r]=z}
-QZ.ans=ans;
-app(`<div class="row"><b>❓ What comes next?</b><span class="m">Q ${QZ.k+1}/${QZ.qs.length} · ⭐ ${S.pts}</span></div>
+QNQ.ans=ans;
+app(`<div class="row"><b>❓ What comes next?</b><span class="m">Q ${QNQ.k+1}/${QNQ.qs.length} · ⭐ ${S.pts}</span></div>
 <div class="card vc"><p class="m">Which surah comes after this one?</p>
 <div class="bigsur"><span class="arn">${SD[cur].ar}</span><b>${cur}. ${SD[cur].en}</b></div>
 <div class="qopts">${choices.map(n=>`<button class="qopt" data-qz="${n}" data-c="${H(function(){qzTap(n)})}">${n}. ${SD[n].ar} · ${SD[n].en}</button>`).join('')}</div>
 <p class="m" id="qmsg">Tap the surah that comes next.</p></div>
 <button class="g" data-c="${H(function(){review()})}">Back to Review</button>`)}
 function qzTap(n){
-if(!QZ||QZ.ans==null)return;
+if(!QNQ||QNQ.ans==null)return;
 const el=document.querySelector('[data-qz="'+n+'"]'),msg=$('qmsg');
-if(n===QZ.ans){
+if(n===QNQ.ans){
 if(el)el.classList.add('right');
-QZ.right++;S.pts+=2;
+QNQ.right++;S.pts+=2;
 if(msg)msg.textContent='Correct! +2 stars';
-setTimeout(function(){QZ.k++;nextQuiz(0)},800)}
+setTimeout(function(){QNQ.k++;nextQuiz(0)},800)}
 else{
 if(el){el.classList.add('wrong');setTimeout(function(){el.classList.remove('wrong')},600)}
 if(msg)msg.textContent='Not this one. Try again.'}}
+}
